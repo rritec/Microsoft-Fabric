@@ -1,0 +1,35 @@
+{
+  "srcs_tgts": [
+    {
+      "folderName": "01_struct/ap",
+      "fileName": "accounts_payable.csv",
+      "schemaName": "ap",
+      "tableName": "accounts_payable"
+    },
+    {
+      "folderName": "01_struct/ar",
+      "fileName": "accounts_receivable.csv",      
+      "schemaName": "ar",
+      "tableName": "accounts_receivable"
+    },
+    {
+      "folderName": "01_struct/gl",
+      "fileName": "general_ledger.csv",      
+      "schemaName": "gl",
+      "tableName": "general_ledger"
+    },   
+    {
+      "folderName": "01_struct",
+      "fileName": "emp.json",      
+      "schemaName": "dbo",
+      "tableName": "tgt_emp_json"
+    },
+    {
+      "folderName": "01_struct",
+      "fileName": "emp.xml",      
+      "schemaName": "dbo",
+      "tableName": "tgt_emp_xml"
+    }
+  ]
+}
+
