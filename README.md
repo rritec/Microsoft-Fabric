@@ -99,6 +99,9 @@ Notebook and PySpark data engineering examples. The folder name is retained exac
 - [PySpark_07_more_used_functions.ipynb](<M04_data_engineering(Synapse Notebooks)/PySpark_07_more_used_functions.ipynb>)
 - [PySpark_08_partition_pruning.md](<M04_data_engineering(Synapse Notebooks)/PySpark_08_partition_pruning.md>)
 - [PySpark_09_Identity_columns.ipynb](<M04_data_engineering(Synapse Notebooks)/PySpark_09_Identity_columns.ipynb>)
+- [PySpark_10_Serial_Notebook_Session_Tag.md](<M04_data_engineering(Synapse Notebooks)/PySpark_10_Serial_Notebook_Session_Tag.md>)
+- [PySpark_11_Materialized_Lake_Views.md](<M04_data_engineering(Synapse Notebooks)/PySpark_11_Materialized_Lake_Views.md>)
+- [PySpark_12_VACUUM_OPTIMIZE_Liquid_Clustering.md](<M04_data_engineering(Synapse Notebooks)/PySpark_12_VACUUM_OPTIMIZE_Liquid_Clustering.md>)
 - `archive/` contains an archived version of a PySpark functions lesson.
 
 #### [M05_PowerBI](<M05_PowerBI/>)
