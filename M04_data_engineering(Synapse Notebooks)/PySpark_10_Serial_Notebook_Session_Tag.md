@@ -66,13 +66,8 @@ Mark the cell containing these variables as the parameter cell.
 
 ## 1.4 Configure the Silver-to-Gold notebook
 
-The second notebook should read persisted data:
 
-```python
-silver = spark.read.table("silver_adventureworks_sales")
-```
-
-It should aggregate the Silver table and write `gold_monthly_territory_sales`. Do not reference Python variables or DataFrames created by the Bronze-to-Silver notebook.
+It should aggregate the Silver table and write `gold_monthly_territory_sales`. 
 
 ## 1.5 Test both notebooks independently
 
