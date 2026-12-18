@@ -86,7 +86,8 @@ Create a Fabric Data Pipeline and add the following activities.
 
 The pipeline canvas should show the serial notebook flow:
 
-![Fabric pipeline canvas with the ForEach and condition activities](https://github.com/user-attachments/assets/c78695f2-48ae-48bf-a558-0e798743269c)
+<img width="1432" height="870" alt="image" src="https://github.com/user-attachments/assets/ec474b16-887b-4961-a5c1-6146d90d1978" />
+
 
 The final flow is:
 
