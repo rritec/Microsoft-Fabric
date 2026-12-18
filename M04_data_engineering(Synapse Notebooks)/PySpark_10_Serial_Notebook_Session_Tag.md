@@ -178,7 +178,8 @@ A successful run is the validation target even if Fabric starts separate Spark s
 
 The Monitor view should show the pipeline status as **Succeeded** and all three copy/notebook stages as successful:
 
-![Successful pipeline run showing the ForEach, copy, Bronze-to-Silver, and Silver-to-Gold activities](https://github.com/user-attachments/assets/b5d94d04-d5b4-4c2b-84a3-6404478da32c)
+<img width="1780" height="611" alt="image" src="https://github.com/user-attachments/assets/e24b756a-4213-41b5-bbc2-b10b6ba42b7a" />
+
 
 [Return to Navigation](#navigation) | [Back to Step 2](#step-2-create-and-configure-the-pipeline)
 
