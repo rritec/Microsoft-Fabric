@@ -1,44 +1,165 @@
 # PySpark 10: Reuse a Spark session across serial notebooks
 
-This example runs two Microsoft Fabric notebooks in sequence and uses a shared **Session tag** to request Spark session reuse. It is based on the latest pipeline definition at the end of this guide.
+This example runs two Microsoft Fabric notebooks in sequence and uses the same **Session tag** to request Spark session reuse.
 
-The pipeline optionally downloads AdventureWorksDW CSV files from the repository, then conditionally runs Bronze-to-Silver and Silver-to-Gold notebooks. Notebook activities are connected by success dependencies, so the Silver-to-Gold notebook starts only after Bronze-to-Silver succeeds. The matching session tag is `AdventureWorksDW`.
+The pipeline can copy AdventureWorksDW CSV files from GitHub, run the Bronze-to-Silver notebook, and then run the Silver-to-Gold notebook. The second notebook starts only after the first notebook succeeds. The shared session tag is `AdventureWorksDW`.
 
-> A session tag is a reuse key, not a way to pass Python variables or DataFrames between notebooks. Persist intermediate results to the Lakehouse, as this example does with the Silver table. Fabric may start a new Spark session when reuse is unavailable, so correctness must not depend on session reuse.
+> **Session tag behavior:** The tag requests reuse of a Spark session. It does not share Python variables or DataFrames between notebook runs. Persist the Silver result to a Lakehouse table and use activity dependencies to enforce serial execution.
 
-## Notebook files and dependencies
+## Navigation
 
-The two notebooks are kept in the `labdata` folder under this section:
+- [Step 1: Prepare and test the notebooks](#step-1-prepare-and-test-the-notebooks)
+- [Step 2: Create and configure the pipeline](#step-2-create-and-configure-the-pipeline)
+- [Verify the complete run](#verify-the-complete-run)
+- [Pipeline JSON](#pipeline-json)
 
-- Bronze to Silver: `M04_data_engineering(Synapse Notebooks)/labdata/01_bronze_to_silver.ipynb`
-- Silver to Gold: `M04_data_engineering(Synapse Notebooks)/labdata/02_silver_to_gold.ipynb`
+# Step 1: Prepare and test the notebooks
 
-In Fabric, make sure each pipeline activity points to the intended notebook artifact in the workspace; a notebook's repository path alone does not configure its pipeline activity. Attach the notebooks to the Lakehouse used for the Bronze, Silver, and Gold data.
+Use the following repository paths:
 
-The pipeline's optional GitHub copy reads CSVs from the repository's root `Labdata/` folder and writes them to the Lakehouse at `Files/AdventureWorksDW/`. The source files are `FactInternetSale.csv`, `DimCustomer.csv`, `DimDate.csv`, and `DimSalesTerritory.csv`. If the notebook reads these files, use those Lakehouse paths (or update the pipeline sink and notebook paths together).
+- Bronze to Silver: [`M04_data_engineering(Synapse Notebooks)/labdata/01_bronze_to_silver.ipynb`](labdata/01_bronze_to_silver.ipynb)
+- Silver to Gold: [`M04_data_engineering(Synapse Notebooks)/labdata/02_silver_to_gold.ipynb`](labdata/02_silver_to_gold.ipynb)
 
-## Pipeline behavior
+## 1.1 Open each notebook
 
-1. `ForEach1` iterates through the `src_files` array. It can copy up to five files concurrently when `pull_from_github` is true. When false, it skips the copy activities.
-2. `If Condition1_copy1` runs `nb_bronze_to_silver` when `bronze_to_silver` is true. It passes `pipelineRunId` from the pipeline run ID and `loadDate` from the trigger time.
-3. `If Condition1_copy1_copy1` runs `nb_silver_to_gold` when `silver_to_gold` is true. It depends on the previous condition activity succeeding.
-4. Both notebook activities use the same workspace, connection, and `sessionTag` (`AdventureWorksDW`). The dependency between stages ensures serial execution.
+1. In the Fabric workspace, open the workspace for `M04_data_engineering(Synapse Notebooks)`.
+2. Open `labdata/01_bronze_to_silver.ipynb`.
+3. Open `labdata/02_silver_to_gold.ipynb`.
+4. Attach both notebooks to the same Lakehouse and workspace environment.
 
-The pipeline currently passes parameters only to the Bronze-to-Silver activity. If the Silver-to-Gold notebook needs `pipelineRunId` or `loadDate`, add the same Base parameters to that activity and declare them as parameter-cell variables in that notebook.
+The repository path identifies the source file. It does not automatically configure a pipeline activity. Select the imported Fabric notebook artifact when creating the pipeline activities.
 
-## Notebook and pipeline setup
+## 1.2 Prepare the input files
 
-- In the Bronze-to-Silver notebook, read the files from `Files/AdventureWorksDW/` if using the pipeline copy step, then write the transformed data to a persistent Silver Delta table.
-- In the Silver-to-Gold notebook, read the persisted Silver table and write the Gold result. Do not rely on in-memory variables from the first notebook.
-- Set the same Session tag, `AdventureWorksDW`, on both notebook activities.
-- Set the three boolean switches to choose whether to copy files and run each transformation stage.
-- Confirm `loadDate` has the format expected by the notebook. `@pipeline().TriggerTime` is a trigger timestamp; if the notebook expects a date such as `YYYY-MM-DD`, format it in the pipeline expression (for example, `@formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd')`).
+The pipeline's copy step reads these files from the repository's `Labdata/` folder:
 
-## Verify the run
+- `FactInternetSale.csv`
+- `DimCustomer.csv`
+- `DimDate.csv`
+- `DimSalesTerritory.csv`
 
-Run the pipeline and monitor the copy and notebook activities. When the relevant switches are true, verify that the source files landed in `Files/AdventureWorksDW/` and that the Silver and Gold tables were written successfully. Run the notebooks independently as well; the output should remain correct even if Fabric does not reuse the Spark session.
+It writes them to the Lakehouse at:
 
-## Pipeline JSON
+```text
+Files/AdventureWorksDW/
+```
+
+Keep the notebook source paths and pipeline destination folder consistent.
+
+## 1.3 Configure the Bronze-to-Silver notebook
+
+The first notebook should:
+
+1. Read the four CSV files from `Files/AdventureWorksDW/`.
+2. Clean and join the fact and dimension data.
+3. Add `PipelineRunId` and `LoadDate` columns if run metadata is required.
+4. Write the result as `silver_adventureworks_sales`.
+
+The notebook can use these pipeline parameters:
+
+```python
+pipelineRunId = ""
+loadDate = ""
+```
+
+Mark the cell containing these variables as the parameter cell.
+
+## 1.4 Configure the Silver-to-Gold notebook
+
+The second notebook should read persisted data:
+
+```python
+silver = spark.read.table("silver_adventureworks_sales")
+```
+
+It should aggregate the Silver table and write `gold_monthly_territory_sales`. Do not reference Python variables or DataFrames created by the Bronze-to-Silver notebook.
+
+## 1.5 Test both notebooks independently
+
+1. Run `01_bronze_to_silver.ipynb` first.
+2. Confirm that `silver_adventureworks_sales` exists in the Lakehouse.
+3. Run `02_silver_to_gold.ipynb`.
+4. Confirm that `gold_monthly_territory_sales` exists.
+
+This verifies that both notebooks work whether Fabric reuses the Spark session or creates a new one.
+
+[Return to Navigation](#navigation) | [Continue to Step 2](#step-2-create-and-configure-the-pipeline)
+
+# Step 2: Create and configure the pipeline
+
+Create a Fabric Data Pipeline and add the following activities.
+
+## 2.1 Add the file-copy loop
+
+Add a `ForEach` activity named `ForEach1`.
+
+- Set **Items** to `@pipeline().parameters.src_files`.
+- Set **Sequential** to off.
+- Set **Batch count** to `5`.
+- Add an **If Condition** activity named `If Condition1` inside the loop.
+- Set its expression to `@pipeline().parameters.pull_from_github`.
+- Add the `Copy data1` activity to the true branch.
+- Keep the false branch empty.
+
+The copy activity should read from the Microsoft-Fabric `Labdata/` folder and write each file to `Files/AdventureWorksDW/` in the Lakehouse.
+
+## 2.2 Add the Bronze-to-Silver notebook
+
+Add an `If Condition` activity named `If Condition1_copy1` after `ForEach1`.
+
+- Set **Expression** to `@pipeline().parameters.bronze_to_silver`.
+- On the true branch, add notebook `nb_bronze_to_silver`.
+- Select `01_bronze_to_silver.ipynb` in the workspace.
+- Set **Session tag** to `AdventureWorksDW`.
+- Configure the **Base parameters**:
+  - `pipelineRunId` = `@pipeline().RunId`
+  - `loadDate` = `@pipeline().TriggerTime`
+- Add an **On success** dependency from `ForEach1` to this condition.
+
+If the notebook parameter expects `YYYY-MM-DD`, format the trigger time in the pipeline:
+
+```text
+@formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd')
+```
+
+## 2.3 Add the Silver-to-Gold notebook
+
+Add an `If Condition` activity named `If Condition1_copy1_copy1` after `If Condition1_copy1`.
+
+- Set **Expression** to `@pipeline().parameters.silver_to_gold`.
+- On the true branch, add notebook `nb_silver_to_gold`.
+- Select `02_silver_to_gold.ipynb` in the workspace.
+- Set **Session tag** to `AdventureWorksDW`.
+- Add an **On success** dependency from `If Condition1_copy1` to this condition.
+
+Both notebook activities must use the same workspace, Lakehouse/environment configuration, and session tag to make session reuse possible.
+
+If `02_silver_to_gold.ipynb` also uses pipeline metadata, add matching Base parameters to `nb_silver_to_gold` and define corresponding parameter-cell variables in the notebook.
+
+## 2.4 Configure pipeline parameters
+
+| Parameter | Type | Default | Purpose |
+|---|---|---|---|
+| `src_files` | Array | Four AdventureWorksDW CSV names | Files copied in `ForEach1` |
+| `pull_from_github` | Bool | `true` | Enables the GitHub copy branch |
+| `bronze_to_silver` | Bool | `true` | Runs the Bronze-to-Silver notebook |
+| `silver_to_gold` | Bool | `true` | Runs the Silver-to-Gold notebook |
+
+[Return to Navigation](#navigation) | [Back to Step 1](#step-1-prepare-and-test-the-notebooks) | [Continue to Verification](#verify-the-complete-run)
+
+# Verify the complete run
+
+1. Run the pipeline.
+2. If `pull_from_github` is true, confirm the four files exist under `Files/AdventureWorksDW/`.
+3. If `bronze_to_silver` is true, confirm `silver_adventureworks_sales` exists and contains the expected rows.
+4. If `silver_to_gold` is true, confirm `gold_monthly_territory_sales` exists and contains the expected totals.
+5. Confirm both notebook activities have the exact session tag `AdventureWorksDW`.
+
+A successful run is the validation target even if Fabric starts separate Spark sessions for the two notebooks.
+
+[Return to Navigation](#navigation) | [Back to Step 2](#step-2-create-and-configure-the-pipeline)
+
+# Pipeline JSON
 
 The latest pipeline definition is included below:
 
@@ -280,3 +401,5 @@ The latest pipeline definition is included below:
     }
 }
 ```
+
+[Return to Navigation](#navigation)
