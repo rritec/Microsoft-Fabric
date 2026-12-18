@@ -1,39 +1,38 @@
 # PySpark 10: Reuse a Spark session across serial notebooks
 
-This example runs two Microsoft Fabric notebooks in sequence and uses a shared **Session tag** to request Spark session reuse. It is based on the pipeline definition at the end of this guide.
+This example runs two Microsoft Fabric notebooks in sequence and uses a shared **Session tag** to request Spark session reuse. It is based on the latest pipeline definition at the end of this guide.
 
 The pipeline optionally downloads AdventureWorksDW CSV files from the repository, then conditionally runs Bronze-to-Silver and Silver-to-Gold notebooks. Notebook activities are connected by success dependencies, so the Silver-to-Gold notebook starts only after Bronze-to-Silver succeeds. The matching session tag is `AdventureWorksDW`.
 
 > A session tag is a reuse key, not a way to pass Python variables or DataFrames between notebooks. Persist intermediate results to the Lakehouse, as this example does with the Silver table. Fabric may start a new Spark session when reuse is unavailable, so correctness must not depend on session reuse.
 
-## Repository files and notebook dependencies
+## Notebook files and dependencies
 
-The dependency notebook is kept in the `labdata` folder under this section:
+The two notebooks are kept in the `labdata` folder under this section:
 
-`M04_data_engineering(Synapse Notebooks)/labdata/01_bronze_to_silver.ipynb`
+- Bronze to Silver: `M04_data_engineering(Synapse Notebooks)/labdata/01_bronze_to_silver.ipynb`
+- Silver to Gold: `M04_data_engineering(Synapse Notebooks)/labdata/02_silver_to_gold.ipynb`
 
-Keep any other notebooks used as dependencies in that same `labdata` folder. In Fabric, make sure the pipeline activity points to the intended notebook artifact in the workspace; a notebook's repository path alone does not configure its pipeline activity.
+In Fabric, make sure each pipeline activity points to the intended notebook artifact in the workspace; a notebook's repository path alone does not configure its pipeline activity. Attach the notebooks to the Lakehouse used for the Bronze, Silver, and Gold data.
 
 The pipeline's optional GitHub copy reads CSVs from the repository's root `Labdata/` folder and writes them to the Lakehouse at `Files/AdventureWorksDW/`. The source files are `FactInternetSale.csv`, `DimCustomer.csv`, `DimDate.csv`, and `DimSalesTerritory.csv`. If the notebook reads these files, use those Lakehouse paths (or update the pipeline sink and notebook paths together).
 
 ## Pipeline behavior
 
-1. `ForEach_loop_all_files` iterates through `src_files`. It can copy up to five files concurrently when `pull_from_github` is true. When false, it skips the copy activities.
-2. `if_bronze_to_silver_needed` runs `nb_bronze_to_silver` when `bronze_to_silver` is true. It passes `pipelineRunId` from the pipeline run ID and `loadDate` from the trigger time.
-3. `if_silver_to_gold_needed` runs `nb_silver_to_gold` when `silver_to_gold` is true. It is dependent on the previous condition activity succeeding.
+1. `ForEach1` iterates through the `src_files` array. It can copy up to five files concurrently when `pull_from_github` is true. When false, it skips the copy activities.
+2. `If Condition1_copy1` runs `nb_bronze_to_silver` when `bronze_to_silver` is true. It passes `pipelineRunId` from the pipeline run ID and `loadDate` from the trigger time.
+3. `If Condition1_copy1_copy1` runs `nb_silver_to_gold` when `silver_to_gold` is true. It depends on the previous condition activity succeeding.
 4. Both notebook activities use the same workspace, connection, and `sessionTag` (`AdventureWorksDW`). The dependency between stages ensures serial execution.
 
 The pipeline currently passes parameters only to the Bronze-to-Silver activity. If the Silver-to-Gold notebook needs `pipelineRunId` or `loadDate`, add the same Base parameters to that activity and declare them as parameter-cell variables in that notebook.
 
 ## Notebook and pipeline setup
 
-- Attach the notebooks to the Lakehouse used for the Bronze, Silver, and Gold data.
 - In the Bronze-to-Silver notebook, read the files from `Files/AdventureWorksDW/` if using the pipeline copy step, then write the transformed data to a persistent Silver Delta table.
 - In the Silver-to-Gold notebook, read the persisted Silver table and write the Gold result. Do not rely on in-memory variables from the first notebook.
 - Set the same Session tag, `AdventureWorksDW`, on both notebook activities.
 - Set the three boolean switches to choose whether to copy files and run each transformation stage.
 - Confirm `loadDate` has the format expected by the notebook. `@pipeline().TriggerTime` is a trigger timestamp; if the notebook expects a date such as `YYYY-MM-DD`, format it in the pipeline expression (for example, `@formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd')`).
-- Check the `src_files` parameter type before publishing. The JSON below declares it as `string` but gives it an array default and uses it as a ForEach collection. Change its type to `Array` if the Fabric pipeline schema expects the parameter type to match that array value.
 
 ## Verify the run
 
@@ -41,7 +40,7 @@ Run the pipeline and monitor the copy and notebook activities. When the relevant
 
 ## Pipeline JSON
 
-The pipeline definition below is included as provided:
+The latest pipeline definition is included below:
 
 ```json
 {
@@ -50,7 +49,7 @@ The pipeline definition below is included as provided:
     "properties": {
         "activities": [
             {
-                "name": "ForEach_loop_all_files",
+                "name": "ForEach1",
                 "type": "ForEach",
                 "dependsOn": [],
                 "typeProperties": {
@@ -62,7 +61,7 @@ The pipeline definition below is included as provided:
                     "batchCount": 5,
                     "activities": [
                         {
-                            "name": "If_pull_files_from_github_needed",
+                            "name": "If Condition1",
                             "type": "IfCondition",
                             "dependsOn": [],
                             "typeProperties": {
@@ -155,11 +154,11 @@ The pipeline definition below is included as provided:
                 }
             },
             {
-                "name": "if_bronze_to_silver_needed",
+                "name": "If Condition1_copy1",
                 "type": "IfCondition",
                 "dependsOn": [
                     {
-                        "activity": "ForEach_loop_all_files",
+                        "activity": "ForEach1",
                         "dependencyConditions": [
                             "Succeeded"
                         ]
@@ -212,11 +211,11 @@ The pipeline definition below is included as provided:
                 }
             },
             {
-                "name": "if_silver_to_gold_needed",
+                "name": "If Condition1_copy1_copy1",
                 "type": "IfCondition",
                 "dependsOn": [
                     {
-                        "activity": "if_bronze_to_silver_needed",
+                        "activity": "If Condition1_copy1",
                         "dependencyConditions": [
                             "Succeeded"
                         ]
@@ -255,7 +254,7 @@ The pipeline definition below is included as provided:
         ],
         "parameters": {
             "src_files": {
-                "type": "string",
+                "type": "array",
                 "defaultValue": [
                     "FactInternetSale.csv",
                     "DimCustomer.csv",
@@ -277,7 +276,7 @@ The pipeline definition below is included as provided:
             }
         },
         "lastModifiedByObjectId": "8c233f9a-3c91-4fd0-8401-89e2cf1555b8",
-        "lastPublishTime": "2026-12-18T19:33:52Z"
+        "lastPublishTime": "2026-12-18T18:32:29Z"
     }
 }
 ```
