@@ -89,6 +89,18 @@ This verifies that both notebooks work whether Fabric reuses the Spark session o
 
 Create a Fabric Data Pipeline and add the following activities.
 
+The pipeline canvas should show the serial notebook flow:
+
+![Fabric pipeline canvas with the ForEach and condition activities](https://github.com/user-attachments/assets/c78695f2-48ae-48bf-a558-0e798743269c)
+
+The final flow is:
+
+```text
+ForEach1
+  -> If Condition1_copy1
+    -> If Condition1_copy1_copy1
+```
+
 ## 2.1 Add the file-copy loop
 
 Add a `ForEach` activity named `ForEach1`.
@@ -115,6 +127,19 @@ Add an `If Condition` activity named `If Condition1_copy1` after `ForEach1`.
   - `pipelineRunId` = `@pipeline().RunId`
   - `loadDate` = `@pipeline().TriggerTime`
 - Add an **On success** dependency from `ForEach1` to this condition.
+
+Configure the notebook activity as shown:
+
+![Bronze-to-Silver notebook activity settings](https://github.com/user-attachments/assets/4a2f98a1-bb4f-46f3-b6e0-a990f5cf3ec9)
+
+Use the exact Base parameter names and values:
+
+| Name | Type | Value |
+|---|---|---|
+| `pipelineRunId` | String | `@pipeline().RunId` |
+| `loadDate` | String | `@pipeline().TriggerTime` |
+
+The parameter names must match the parameter-cell variables in `01_bronze_to_silver.ipynb`.
 
 If the notebook parameter expects `YYYY-MM-DD`, format the trigger time in the pipeline:
 
@@ -144,6 +169,10 @@ If `02_silver_to_gold.ipynb` also uses pipeline metadata, add matching Base para
 | `pull_from_github` | Bool | `true` | Enables the GitHub copy branch |
 | `bronze_to_silver` | Bool | `true` | Runs the Bronze-to-Silver notebook |
 | `silver_to_gold` | Bool | `true` | Runs the Silver-to-Gold notebook |
+
+The pipeline Parameters tab should appear as follows:
+
+![Fabric pipeline parameters array and switch settings](https://github.com/user-attachments/assets/71f944f0-0aff-4468-88a2-ad4a980d2f2b)
 
 [Return to Navigation](#navigation) | [Back to Step 1](#step-1-prepare-and-test-the-notebooks) | [Continue to Verification](#verify-the-complete-run)
 
