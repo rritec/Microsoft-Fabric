@@ -89,13 +89,7 @@ The pipeline canvas should show the serial notebook flow:
 <img width="1432" height="870" alt="image" src="https://github.com/user-attachments/assets/ec474b16-887b-4961-a5c1-6146d90d1978" />
 
 
-The final flow is:
 
-```text
-ForEach1
-  -> If Condition1_copy1
-    -> If Condition1_copy1_copy1
-```
 
 ## 2.1 Add the file-copy loop
 
