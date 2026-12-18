@@ -186,6 +186,10 @@ The pipeline Parameters tab should appear as follows:
 
 A successful run is the validation target even if Fabric starts separate Spark sessions for the two notebooks.
 
+The Monitor view should show the pipeline status as **Succeeded** and all three copy/notebook stages as successful:
+
+![Successful pipeline run showing the ForEach, copy, Bronze-to-Silver, and Silver-to-Gold activities](https://github.com/user-attachments/assets/b5d94d04-d5b4-4c2b-84a3-6404478da32c)
+
 [Return to Navigation](#navigation) | [Back to Step 2](#step-2-create-and-configure-the-pipeline)
 
 # Pipeline JSON
