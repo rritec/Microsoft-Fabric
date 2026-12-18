@@ -279,3 +279,271 @@ After a successful pipeline run:
 - [Materialized lake views overview](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/overview-materialized-lake-view)
 - [Create a materialized lake view](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/create-materialized-lake-view)
 - [Refresh Materialized Lake View activity in Fabric Data Factory pipelines](https://learn.microsoft.com/en-us/fabric/data-factory/refresh-materialized-lake-view-activity)
+
+``` json
+
+{
+    "name": "Reuse a Spark session across serial notebooks",
+    "objectId": "507f975d-3f40-4b5c-9051-8a4d12c1da44",
+    "properties": {
+        "activities": [
+            {
+                "name": "ForEach_loop_all_files",
+                "type": "ForEach",
+                "dependsOn": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@pipeline().parameters.src_files",
+                        "type": "Expression"
+                    },
+                    "isSequential": false,
+                    "batchCount": 5,
+                    "activities": [
+                        {
+                            "name": "If_pull_files_from_github_needed",
+                            "type": "IfCondition",
+                            "dependsOn": [],
+                            "typeProperties": {
+                                "expression": {
+                                    "value": "@pipeline().parameters.pull_from_github",
+                                    "type": "Expression"
+                                },
+                                "ifFalseActivities": [],
+                                "ifTrueActivities": [
+                                    {
+                                        "name": "Copy data1",
+                                        "type": "Copy",
+                                        "dependsOn": [],
+                                        "policy": {
+                                            "timeout": "0.12:00:00",
+                                            "retry": 0,
+                                            "retryIntervalInSeconds": 30,
+                                            "secureOutput": false,
+                                            "secureInput": false
+                                        },
+                                        "typeProperties": {
+                                            "source": {
+                                                "type": "BinarySource",
+                                                "storeSettings": {
+                                                    "type": "HttpReadSettings",
+                                                    "requestMethod": "GET"
+                                                },
+                                                "formatSettings": {
+                                                    "type": "BinaryReadSettings"
+                                                },
+                                                "datasetSettings": {
+                                                    "annotations": [],
+                                                    "type": "Binary",
+                                                    "typeProperties": {
+                                                        "location": {
+                                                            "type": "HttpServerLocation",
+                                                            "relativeUrl": {
+                                                                "value": "@concat('/rritec/Microsoft-Fabric/refs/heads/main/Labdata/',item())",
+                                                                "type": "Expression"
+                                                            }
+                                                        }
+                                                    },
+                                                    "externalReferences": {
+                                                        "connection": "31edcec0-86e7-4fe8-9625-e532eb2c7d0a"
+                                                    }
+                                                }
+                                            },
+                                            "sink": {
+                                                "type": "BinarySink",
+                                                "storeSettings": {
+                                                    "type": "LakehouseWriteSettings"
+                                                },
+                                                "datasetSettings": {
+                                                    "annotations": [],
+                                                    "connectionSettings": {
+                                                        "name": "lh_bronze",
+                                                        "properties": {
+                                                            "annotations": [],
+                                                            "type": "Lakehouse",
+                                                            "typeProperties": {
+                                                                "workspaceId": "e83ae7dc-086a-4cc2-8eb9-149d86e95baf",
+                                                                "artifactId": "4bbd18c2-8e63-497b-9fd3-e351c90a652f",
+                                                                "rootFolder": "Files"
+                                                            },
+                                                            "externalReferences": {
+                                                                "connection": "1b94c9e9-9997-4ffc-8434-74c05d2a3231"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "Binary",
+                                                    "typeProperties": {
+                                                        "location": {
+                                                            "type": "LakehouseLocation",
+                                                            "fileName": {
+                                                                "value": "@item()",
+                                                                "type": "Expression"
+                                                            },
+                                                            "folderPath": "AdventureWorksDW"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "enableStaging": false
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "if_bronze_to_silver_needed",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "ForEach_loop_all_files",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@pipeline().parameters.bronze_to_silver",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [],
+                    "ifTrueActivities": [
+                        {
+                            "name": "nb_bronze_to_silver",
+                            "type": "TridentNotebook",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "12d59eb3-45f2-4e24-ab57-99227d855c20",
+                                "workspaceId": "e83ae7dc-086a-4cc2-8eb9-149d86e95baf",
+                                "parameters": {
+                                    "pipelineRunId": {
+                                        "value": {
+                                            "value": "@pipeline().RunId",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "loadDate": {
+                                        "value": {
+                                            "value": "@pipeline().TriggerTime",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                },
+                                "sessionTag": "AdventureWorksDW"
+                            },
+                            "externalReferences": {
+                                "connection": "251cd04a-92c3-44a2-abe5-40d0999c0c57"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "if_silver_to_gold_needed",
+                "type": "IfCondition",
+                "state": "Inactive",
+                "onInactiveMarkAs": "Succeeded",
+                "dependsOn": [
+                    {
+                        "activity": "if_bronze_to_silver_needed",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@pipeline().parameters.silver_to_gold",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [],
+                    "ifTrueActivities": [
+                        {
+                            "name": "nb_silver_to_gold",
+                            "type": "TridentNotebook",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "1d8d915d-83ad-42f8-a1b0-ac5d50bc6657",
+                                "workspaceId": "e83ae7dc-086a-4cc2-8eb9-149d86e95baf",
+                                "sessionTag": "AdventureWorksDW"
+                            },
+                            "externalReferences": {
+                                "connection": "251cd04a-92c3-44a2-abe5-40d0999c0c57"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "Refresh Materialized Lake View1",
+                "type": "RefreshMaterializedLakeView",
+                "dependsOn": [
+                    {
+                        "activity": "if_silver_to_gold_needed",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "lakehouseId": "28b4a6e6-bebb-4676-a9cb-a4b15a68c0f5",
+                    "workspaceId": "e83ae7dc-086a-4cc2-8eb9-149d86e95baf"
+                },
+                "externalReferences": {
+                    "connection": "5e0474a9-7401-46dd-8d28-9a511ae68b79"
+                }
+            }
+        ],
+        "parameters": {
+            "src_files": {
+                "type": "array",
+                "defaultValue": [
+                    "FactInternetSale.csv",
+                    "DimCustomer.csv",
+                    "DimDate.csv",
+                    "DimSalesTerritory.csv"
+                ]
+            },
+            "pull_from_github": {
+                "type": "Bool",
+                "defaultValue": true
+            },
+            "bronze_to_silver": {
+                "type": "bool",
+                "defaultValue": true
+            },
+            "silver_to_gold": {
+                "type": "bool",
+                "defaultValue": true
+            }
+        },
+        "lastModifiedByObjectId": "8c233f9a-3c91-4fd0-8401-89e2cf1555b8",
+        "lastPublishTime": "2026-12-18T19:33:52Z"
+    }
+}
+```
