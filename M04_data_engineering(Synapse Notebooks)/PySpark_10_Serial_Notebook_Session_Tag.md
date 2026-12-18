@@ -193,7 +193,7 @@ The latest pipeline definition is included below:
     "properties": {
         "activities": [
             {
-                "name": "ForEach1",
+                "name": "ForEach_loop_all_files",
                 "type": "ForEach",
                 "dependsOn": [],
                 "typeProperties": {
@@ -205,7 +205,7 @@ The latest pipeline definition is included below:
                     "batchCount": 5,
                     "activities": [
                         {
-                            "name": "If Condition1",
+                            "name": "If_pull_files_from_github_needed",
                             "type": "IfCondition",
                             "dependsOn": [],
                             "typeProperties": {
@@ -298,11 +298,11 @@ The latest pipeline definition is included below:
                 }
             },
             {
-                "name": "If Condition1_copy1",
+                "name": "if_bronze_to_silver_needed",
                 "type": "IfCondition",
                 "dependsOn": [
                     {
-                        "activity": "ForEach1",
+                        "activity": "ForEach_loop_all_files",
                         "dependencyConditions": [
                             "Succeeded"
                         ]
@@ -355,11 +355,11 @@ The latest pipeline definition is included below:
                 }
             },
             {
-                "name": "If Condition1_copy1_copy1",
+                "name": "if_silver_to_gold_needed",
                 "type": "IfCondition",
                 "dependsOn": [
                     {
-                        "activity": "If Condition1_copy1",
+                        "activity": "if_bronze_to_silver_needed",
                         "dependencyConditions": [
                             "Succeeded"
                         ]
@@ -420,7 +420,7 @@ The latest pipeline definition is included below:
             }
         },
         "lastModifiedByObjectId": "8c233f9a-3c91-4fd0-8401-89e2cf1555b8",
-        "lastPublishTime": "2026-12-18T18:32:29Z"
+        "lastPublishTime": "2026-12-18T19:33:52Z"
     }
 }
 ```
