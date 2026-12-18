@@ -2,75 +2,67 @@
 
 This chapter continues the pipeline from [PySpark 10: Reuse a Spark session across serial notebooks](PySpark_10_Serial_Notebook_Session_Tag.md).
 
-The proposed design removes `02_silver_to_gold.ipynb` and replaces its one aggregation with a **Materialized Lake View (MLV)** in the Gold schema:
+The result is the following data flow:
 
 ```text
-CSV files
-  -> Bronze copy
+Four CSV files
+  -> Copy data to lh_bronze
   -> 01_bronze_to_silver.ipynb
-  -> Silver table
+  -> lh_silver.dbo.silver_adventureworks_sales
+  -> Optional if_silver_to_gold_needed condition
   -> Refresh Materialized Lake View activity
-  -> Gold MLV
+  -> lh_gold.dbo.gold_monthly_territory_sales
 ```
 
-The pipeline remains responsible for serial orchestration. The Silver-to-Gold MLV refresh starts only after the Bronze-to-Silver notebook succeeds.
+Create the Materialized Lake View (MLV) once from the `create MLV.ipynb` notebook. Use the Data Pipeline activity to refresh MLVs after the Silver notebook succeeds.
 
-> **One-time setup versus refresh:** Create the MLV once in Spark SQL. After source data changes, refresh the MLV by scheduling the pipeline or by adding the Fabric **Refresh Materialized Lake View** pipeline activity after the Silver notebook.
+> **Name consistency:** The notebook and screenshots use `lh_silver` as the source Lakehouse SQL catalog and `lh_gold` as the destination Lakehouse SQL catalog. The MLV name is `gold_monthly_territory_sales`.
 
 ## Navigation
 
-- [Step 1: Create and test the Silver table](#step-1-create-and-test-the-silver-table)
-- [Step 2: Create the Gold MLV](#step-2-create-the-gold-mlv)
-- [Step 3: Rebuild the pipeline](#step-3-rebuild-the-pipeline)
-- [Step 4: Schedule post-pipeline refresh](#step-4-schedule-post-pipeline-refresh)
-- [Verify the complete flow](#verify-the-complete-flow)
+- [Step 1: Prepare the Silver table](#step-1-prepare-the-silver-table)
+- [Step 2: Create the MLV](#step-2-create-the-mlv)
+- [Step 3: Add the MLV refresh activity](#step-3-add-the-mlv-refresh-activity)
+- [Step 4: Verify the pipeline and lineage](#step-4-verify-the-pipeline-and-lineage)
 - [Key points](#key-points)
 
-# Step 1: Create and test the Silver table
+# Step 1: Prepare the Silver table
 
-Keep the pipeline copy activity and `01_bronze_to_silver.ipynb` from chapter 10.
+Keep `01_bronze_to_silver.ipynb` and the copy loop from the previous chapter.
 
-The first notebook must continue to write the cleaned and joined result:
+The Silver notebook reads the four AdventureWorksDW CSV files and writes this table:
 
 ```text
-silver_adventureworks_sales
+lh_silver.dbo.silver_adventureworks_sales
 ```
 
-Verify that the table contains these columns used by the Gold aggregation:
+The table must contain the columns used by the MLV:
 
-- `CalendarYear`
-- `MonthNumberOfYear`
-- `EnglishMonthName`
-- `SalesTerritoryRegion`
-- `SalesTerritoryCountry`
-- `SalesTerritoryGroup`
-- `PipelineRunId`
-- `LoadDate`
-- `OrderQuantity`
-- `Revenue`
-- `SalesOrderNumber`
-- `CustomerKey`
+| Dimension or measure | Column |
+|---|---|
+| Calendar | `CalendarYear`, `MonthNumberOfYear`, `EnglishMonthName` |
+| Territory | `SalesTerritoryRegion`, `SalesTerritoryCountry`, `SalesTerritoryGroup` |
+| Run metadata | `PipelineRunId`, `LoadDate` |
+| Measures | `OrderQuantity`, `Revenue` |
+| Distinct counts | `SalesOrderNumber`, `CustomerKey` |
 
-Run `01_bronze_to_silver.ipynb` first and confirm the Silver table exists. Do not run `02_silver_to_gold.ipynb` in this design.
+Run `01_bronze_to_silver.ipynb` by itself and confirm that `silver_adventureworks_sales` exists in `lh_silver`.
+
+Do not use `02_silver_to_gold.ipynb` for the new Gold design. It writes the same result as a regular Delta table, while this chapter creates the Gold result as an MLV.
 
 [Return to Navigation](#navigation)
 
-# Step 2: Create the Gold MLV
+# Step 2: Create the MLV
 
-The MLV is created once, usually from a Spark SQL notebook or a one-time SQL setup script attached to the Lakehouse.
+Open [`labdata/create MLV.ipynb`](labdata/create%20MLV.ipynb).
 
-## 2.1 Create the Gold schema
+Attach the notebook to the Lakehouse that owns the MLV, `lh_gold`, and attach `lh_silver` so the SQL catalog is available.
 
-```sql
-CREATE SCHEMA IF NOT EXISTS gold;
-```
-
-## 2.2 Create the monthly territory sales MLV
-
-Use the fully qualified Silver table name for your Lakehouse when it is not in the default SQL catalog. In the examples below, `lh_silver` is the SQL catalog name used in the existing Silver-to-Gold query.
+The notebook contains the following SQL cell. Keep the source catalog and destination catalog names exact:
 
 ```sql
-CREATE MATERIALIZED LAKE VIEW IF NOT EXISTS gold.gold_monthly_territory_sales AS
+%%sql
+CREATE MATERIALIZED LAKE VIEW IF NOT EXISTS gold_monthly_territory_sales AS
 SELECT
     CalendarYear,
     MonthNumberOfYear,
@@ -96,31 +88,38 @@ GROUP BY
     LoadDate;
 ```
 
-If the Silver table is in the Lakehouse that owns the MLV, replace the source with the table name available in that Lakehouse:
+The `lh_silver.dbo` prefix reads the table from the Silver Lakehouse. Because the MLV is created in the attached Gold Lakehouse, the destination name is reported as:
 
-```sql
-FROM dbo.silver_adventureworks_sales
+```text
+lh_gold.dbo.gold_monthly_territory_sales
 ```
 
-Or, when using Lakehouse schemas, use:
+## 2.1 Run the notebook
 
-```sql
-FROM silver.silver_adventureworks_sales
+1. Open `create MLV.ipynb`.
+2. Confirm the default Lakehouse is `lh_gold`.
+3. Confirm `lh_silver` is also attached and available.
+4. Select **Run all**.
+
+A successful run returns metrics similar to:
+
+```text
+Namespace:       lh_gold.dbo
+MLVName:         gold_monthly_territory_sales
+RefreshPolicy:   FullRefresh
+Message:         Metrics successfully collected.
+TotalRowsProcessed: 284
 ```
 
-Use the fully qualified name that is visible in your Lakehouse SQL endpoint.
+The exact row count depends on the data loaded into Silver.
 
-## 2.3 Preserve run-level dimensions
+## 2.2 Verify the MLV query
 
-`PipelineRunId` and `LoadDate` remain in the MLV's grouping keys, matching the existing PySpark aggregation. This preserves the ability to trace or filter Gold output by the pipeline run that produced the Silver data.
-
-If the business reporting result should contain only the latest load, remove `PipelineRunId` and `LoadDate` from both the `SELECT` and `GROUP BY` clauses. That is a reporting change; it must not be made silently.
-
-## 2.4 Verify the MLV
+In the `lh_gold` SQL analytics endpoint or a SQL cell, run:
 
 ```sql
 SELECT *
-FROM gold.gold_monthly_territory_sales
+FROM lh_gold.dbo.gold_monthly_territory_sales
 ORDER BY
     CalendarYear,
     MonthNumberOfYear,
@@ -131,132 +130,152 @@ ORDER BY
     LoadDate;
 ```
 
-Open **Lakehouse** > **Materialized lake views** to inspect the lineage from `silver_adventureworks_sales` to `gold_monthly_territory_sales`.
+Confirm that the MLV columns match the original Silver-to-Gold aggregation:
 
-[Return to Navigation](#navigation) | [Continue to Step 3](#step-3-rebuild-the-pipeline)
+- `UnitsSold` = sum of `OrderQuantity`
+- `Revenue` = rounded sum of `Revenue`
+- `OrderCount` = count of distinct `SalesOrderNumber`
+- `CustomerCount` = count of distinct `CustomerKey`
 
-# Step 3: Rebuild the pipeline
+[Return to Navigation](#navigation)
 
-Remove the `02_silver_to_gold.ipynb` activity and the `silver_to_gold` pipeline parameter.
+# Step 3: Add the MLV refresh activity
 
-The pipeline canvas should contain this serial flow:
+Open the Data Pipeline and remove or disable the old Silver-to-Gold notebook branch. Keep the copy loop and the Bronze-to-Silver notebook.
+
+The pipeline canvas should contain this order:
 
 ```text
-ForEach copy
-  -> 01_bronze_to_silver
-  -> Refresh Materialized Lake View
+ForEach_loop_all_files
+  -> if_bronze_to_silver_needed
+  -> if_silver_to_gold_needed
+  -> Refresh MLV
 ```
 
-## 3.1 Keep the copy and Silver stages
+## 3.1 Keep the source stages
 
-Retain from chapter 10:
+Retain these pipeline elements:
 
-- The parallel copy loop that loads the four CSV files.
-- An `On success` dependency from the copy loop to the Bronze-to-Silver notebook condition.
-- `nb_bronze_to_silver` with the `AdventureWorksDW` session tag.
-- Pipeline parameters `src_files`, `pull_from_github`, and `bronze_to_silver`.
+- `ForEach_loop_all_files` for the four source CSV files.
+- `if_bronze_to_silver_needed` with expression `@pipeline().parameters.bronze_to_silver`.
+- `nb_bronze_to_silver` with the `01_bronze_to_silver.ipynb` notebook and session tag `AdventureWorksDW`.
+- Base parameters `pipelineRunId` and `loadDate`.
 
-Remove:
+Add an **On success** dependency from `if_bronze_to_silver_needed` to `if_silver_to_gold_needed`, and an **On success** dependency from `if_silver_to_gold_needed` to the refresh activity.
 
-- The `silver_to_gold` pipeline parameter.
-- The `if_silver_to_gold_needed` condition.
-- The `nb_silver_to_gold` notebook activity.
+Set `silver_to_gold` to `false` if `02_silver_to_gold.ipynb` is no longer part of the pipeline. In this state, `if_silver_to_gold_needed` is **Inactive** and the refresh activity runs without creating a duplicate Gold table.
 
-## 3.2 Add the Refresh Materialized Lake View activity
+## 3.2 Create or select the MLV connection
+
+Open **Manage** > **Connections**. Create or select a Fabric Materialized Lake View connection, for example:
+
+```text
+conn_mlv
+```
+
+The connection should point to the workspace and `lh_gold` Lakehouse that owns `gold_monthly_territory_sales`.
+
+The connection is used only by the pipeline refresh activity. It does not replace the notebook's SQL source catalog or `lh_silver` attachment.
+
+![Fabric Manage Connections showing the conn_mlv Materialized Lake View connection](images/mlv-connection.png)
+
+## 3.3 Configure the Refresh Materialized Lake View activity
 
 1. Add **Refresh Materialized Lake View** to the pipeline canvas.
-2. Name the activity `refresh_gold_monthly_territory_sales`.
-3. Create or select a connection to the Lakehouse.
-4. Select the workspace and Lakehouse that contain the MLV.
-5. Add an **On success** dependency from the Bronze-to-Silver notebook condition to the refresh activity.
+2. Name the activity `refresh_gold_monthly_territory_sales`, or use a name that clearly identifies the Gold MLV lineage.
+3. Select `conn_mlv` as the connection.
+4. Add an **On success** dependency from `nb_bronze_to_silver` or the `if_bronze_to_silver_needed` condition.
+5. Validate and run the pipeline.
 
-The refresh activity is downstream from `nb_bronze_to_silver`, so a failed copy or Silver run prevents the Gold refresh.
+The screenshot pipeline run should show:
 
-At the time of writing, the activity refreshes all MLVs in the selected Lakehouse; an individual MLV cannot be selected as a separate refresh target. Keep unrelated MLV lineages separate if this refresh scope is not appropriate.
+```text
+ForEach_loop_all_files          Succeeded
+if_bronze_to_silver_needed      Succeeded
+Refresh MLV                     Succeeded
+```
 
-## 3.3 Configure pipeline parameters
+The old `if_silver_to_gold_needed` activity may remain inactive if it has already been disabled or removed from the active branch. A clean final pipeline should omit it and the `02_silver_to_gold.ipynb` activity.
+
+![Successful Fabric pipeline run with the MLV refresh activity](images/mlv-pipeline-run.png)
+
+## 3.4 Pipeline parameters
+
+The required parameters are:
 
 | Parameter | Type | Default | Purpose |
 |---|---|---|---|
-| `src_files` | Array | Four AdventureWorksDW CSV names | Files copied into `Files/AdventureWorksDW/` |
+| `src_files` | Array | `FactInternetSale.csv`, `DimCustomer.csv`, `DimDate.csv`, `DimSalesTerritory.csv` | Files copied to the Bronze Lakehouse |
 | `pull_from_github` | Bool | `true` | Enables the GitHub copy branch |
-| `bronze_to_silver` | Bool | `true` | Runs the Bronze-to-Silver notebook |
+| `bronze_to_silver` | Bool | `true` | Runs `01_bronze_to_silver.ipynb` |
+| `silver_to_gold` | Bool | `false` | Bypasses the obsolete Silver-to-Gold notebook branch |
 
-The pipeline is now a one-notebook orchestration, with the Gold operation performed by the MLV refresh activity.
+When the notebook-to-table Gold stage is removed completely, delete `silver_to_gold` and `if_silver_to_gold_needed`. The screenshot run represents a safe transition state in which the old condition remains but has no successful notebook branch.
 
-[Return to Navigation](#navigation) | [Continue to Step 4](#step-4-schedule-post-pipeline-refresh)
+[Return to Navigation](#navigation)
 
-# Step 4: Schedule post-pipeline refresh
+# Step 4: Verify the pipeline and lineage
 
-Schedule the pipeline if the pipeline trigger should control the refresh cadence.
+## 4.1 Run the pipeline
 
-1. Open the pipeline.
-2. Select **Schedule**.
-3. Create or edit a pipeline trigger.
-4. Set the repeat interval, start date, time zone, and end date if required.
-5. Enable the trigger and monitor the run in **Monitor**.
+1. Run the pipeline with `pull_from_github` and `bronze_to_silver` set to `true`.
+2. Open **Monitor** and select the latest pipeline run.
+3. Confirm that copy, Silver transformation, and MLV refresh succeed in that order.
 
-Because the pipeline refresh activity has an `On success` dependency after the Bronze-to-Silver notebook, every scheduled successful pipeline run follows this order:
+The `Refresh MLV` activity refreshes the MLV lineage in the selected Lakehouse after the Silver notebook completes successfully.
 
-1. Copy source files.
-2. Run the Bronze-to-Silver notebook.
-3. Refresh the Lakehouse MLV lineage.
+In the screenshot run, the pipeline is **Succeeded** and the visible activity status is:
 
-This is the appropriate pattern when the pipeline controls both data arrival and Gold freshness.
+```text
+ForEach_loop_all_files       Succeeded
+if_bronze_to_silver_needed   Succeeded
+if_silver_to_gold_needed     Inactive
+Refresh MLV                  Succeeded
+```
 
-## Alternative: event-triggered MLV refresh
+## 4.2 Inspect the MLV graph
 
-Fabric also supports event-triggered MLV refresh schedules for Notebook and ADF pipeline job completion events. This is a preview feature and may depend on auto-created Fabric items.
+Open `lh_gold` and select **Materialized lake views**.
 
-Use this alternative when you do not want to add a refresh activity to the pipeline:
+The graph should show:
 
-1. Open the Lakehouse.
-2. Select **Materialized lake views** and then **Manage**.
-3. Select **Manage schedules**.
-4. Select **New schedule**.
-5. Choose the Gold MLV or the appropriate lineage scope.
-6. Set **Refresh type** to **Event-triggered**.
-7. Select **Job events** as the event source.
-8. Configure the pipeline completion event for this pipeline.
-9. Save and test by running the pipeline once.
+```text
+silver_adventureworks_sales
+  -> gold_monthly_territory_sales
+```
 
-Event-triggered refresh is preview functionality and should be tested in the target capacity. For the most explicit dependency and version-stable orchestration, the pipeline refresh activity is the clearer design.
+Select `gold_monthly_territory_sales` to confirm:
 
-[Return to Navigation](#navigation) | [Continue to Verification](#verify-the-complete-flow)
+- Schema: `dbo`
+- Format: `Materialized lake view`
+- Source: `lh_silver.dbo.silver_adventureworks_sales`
 
-# Verify the complete flow
+![Materialized lake view graph from the Silver table to the Gold MLV](images/mlv-lineage.png)
 
-1. Run `01_bronze_to_silver.ipynb` and confirm `silver_adventureworks_sales` exists.
-2. Create or update `gold.gold_monthly_territory_sales`.
-3. Run the pipeline once with `pull_from_github` and `bronze_to_silver` enabled.
-4. Confirm the pipeline activity completes in this order:
-   - Copy source files
-   - Bronze-to-Silver notebook
-   - Refresh Materialized Lake View
-5. Open the Gold MLV and confirm:
-   - `UnitsSold` is the sum of `OrderQuantity`.
-   - `Revenue` is the rounded sum of `Revenue`.
-   - `OrderCount` is the distinct `SalesOrderNumber` count.
-   - `CustomerCount` is the distinct `CustomerKey` count.
-6. Confirm no `nb_silver_to_gold` activity is present.
-7. Confirm a scheduled or event-triggered run refreshes Gold after the Silver table succeeds.
-8. Review **Monitor** and **Recent runs** for pipeline and MLV refresh status.
+## 4.3 Check the completed refresh
+
+After a successful pipeline run:
+
+1. Open `lh_gold`.
+2. Refresh the Materialized lake views graph.
+3. Query `lh_gold.dbo.gold_monthly_territory_sales`.
+4. Confirm the output matches the Silver source and run metadata.
+5. Review the pipeline run duration and status in **Monitor**.
 
 [Return to Navigation](#navigation)
 
 # Key points
 
-- Keep the Bronze-to-Silver notebook. Remove the separate Silver-to-Gold notebook.
-- Create the Gold MLV once with `CREATE MATERIALIZED LAKE VIEW`.
-- Materialize the existing monthly territory aggregation instead of writing another Delta table.
-- Add the Fabric **Refresh Materialized Lake View** activity after the Bronze-to-Silver notebook when the pipeline must guarantee post-load refresh order.
-- Schedule the pipeline to combine ingestion, Silver transformation, and Gold refresh.
-- A time-based or event-triggered MLV schedule may be used independently, but pipeline completion dependencies are easiest to observe in pipeline Monitor.
-- Check the target Fabric capacity for preview features and the latest MLV limitations.
+- Use `lh_silver.dbo.silver_adventureworks_sales` in the MLV definition.
+- Create `gold_monthly_territory_sales` in the `lh_gold` Lakehouse.
+- Keep `PipelineRunId` and `LoadDate` in the grouping keys to match the notebook aggregation.
+- Set `silver_to_gold` to `false` during the transition, leaving `if_silver_to_gold_needed` inactive and omitting `02_silver_to_gold.ipynb` from the successful path.
+- Remove `silver_to_gold`, `if_silver_to_gold_needed`, and `nb_silver_to_gold` when the pipeline is finalized.
+- Add `conn_mlv` and the Refresh Materialized Lake View activity after the Silver success path.
+- The refresh activity is downstream of the successful Silver notebook, so copy or Silver failures stop Gold refresh.
 
 # References
 
 - [Materialized lake views overview](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/overview-materialized-lake-view)
 - [Create a materialized lake view](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/create-materialized-lake-view)
 - [Refresh Materialized Lake View activity in Fabric Data Factory pipelines](https://learn.microsoft.com/en-us/fabric/data-factory/refresh-materialized-lake-view-activity)
-- [Schedule a materialized lake view refresh](https://learn.microsoft.com/en-us/fabric/data-engineering/materialized-lake-views/schedule-lineage-run)
