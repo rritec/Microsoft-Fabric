@@ -5,7 +5,8 @@ This example runs two Microsoft Fabric notebooks in sequence and uses the same *
 The pipeline can copy AdventureWorksDW CSV files from GitHub, run the Bronze-to-Silver notebook, and then run the Silver-to-Gold notebook. The second notebook starts only after the first notebook succeeds. The shared session tag is `AdventureWorksDW`.
 
 > **Session tag behavior:** The tag requests reuse of a Spark session. It does not share Python variables or DataFrames between notebook runs. Persist the Silver result to a Lakehouse table and use activity dependencies to enforce serial execution.
-Read this : https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture
+
+Read this : https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture and https://learn.microsoft.com/en-us/fabric/data-engineering/configure-high-concurrency-session-notebooks-in-pipelines
 ## Navigation
 
 - [Step 1: Prepare and test the notebooks](#step-1-prepare-and-test-the-notebooks)
