@@ -4,6 +4,18 @@
 
 A practical collection of Microsoft Fabric tutorials, notebooks, data files, and examples. The course material is arranged in the repository's **existing module folders**. The outline below uses the actual folder and file names in this repository; 
 
+Hands-on Microsoft Fabric labs, notebooks, and walkthroughs from RR ITEC's Forward Deployed Engineer (FDE) training, taught by RamReddy Myla. New lesson daily on YouTube, 200+ videos and growing.
+
+**Start free:**
+- 🎬 First 15 lessons free: https://datahexa.com/course/microsoft-fabric/
+- 🛠️ Free Hands-On Workshop — every Saturday 9:00–10:00 AM EST / 7:30–8:30 PM IST, from Jan 2, 2027. Join free: https://bit.ly/mylaramreddy
+- 📺 Daily Fabric lessons: [YouTube @RRITEC](https://www.youtube.com/@RRITEC)
+
+**Choose how you learn:** Self-paced $250 (180 days) · Self-guided $500 · Instructor-led $600 (60 days, join anytime, no prerequisites)
+Details: https://datahexa.com/course/microsoft-fabric/
+
+⭐ Star this repo to follow new labs. Questions? Open an issue or join the Saturday workshop.
+
 ## How the course is organized
 
 Each `M...` folder is an existing course module or topic area. Open a folder to find its Markdown walkthroughs, notebooks, and supporting files. Folder and chapter names below are reproduced from the repository.
