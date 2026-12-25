@@ -8,7 +8,7 @@ Hands-on Microsoft Fabric labs, notebooks, and walkthroughs from RR ITEC's Forwa
 
 **Start free:**
 - 🎬 First 15 lessons free: https://datahexa.com/course/microsoft-fabric/
-- 🛠️ Free Hands-On Workshop — every Saturday 9:00–10:00 AM EST / 7:30–8:30 PM IST, from Jan 2, 2027. Join free: https://bit.ly/mylaramreddy
+- 🛠️ Free Hands-On Workshop — every Saturday 9:00–10:00 AM EST / 7:30–8:30 PM IST, from Jan 2, 2027. Register free: https://forms.gle/TK6xKtEGJqa4q6bz8
 - 📺 Daily Fabric lessons: [YouTube @RRITEC](https://www.youtube.com/@RRITEC)
 
 **Choose how you learn:** Self-paced $250 (180 days) · Self-guided $500 · Instructor-led $600 (60 days, join anytime, no prerequisites)
