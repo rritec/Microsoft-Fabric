@@ -8,6 +8,6 @@ Python data analysis with NumPy, Pandas, and Matplotlib: filtering, transformati
 ## 👉 [rritec/Machine-Learning](https://github.com/rritec/Machine-Learning)
 Machine learning algorithms training material.
 
-In Microsoft Fabric, these skills run inside notebooks on your Lakehouse data — see [m06-notebooks-data-engineering](../m06-notebooks-data-engineering/).
+In Microsoft Fabric, these skills run inside notebooks on your Lakehouse data — see [m06-notebooks-data-engineering](../../m06-notebooks-data-engineering/).
 
 **Next module:** [m13-ai-and-data-agents](../m13-ai-and-data-agents/)

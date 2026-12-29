@@ -159,14 +159,14 @@ Eventhouse, Real-Time hub, KQL database transformations, dashboards, reports, an
 - [06_Create a Power BI report.md](<m11-real-time-intelligence/06_Create a Power BI report.md>)
 - [07_Set an alert on your event stream.md](<m11-real-time-intelligence/07_Set an alert on your event stream.md>)
 
-#### [m12-data-science](<m12-data-science/>)
+#### [archive/m12-data-science](<archive/m12-data-science/>)
 
-- [Data Overload to Instant Insights.ipynb](<m12-data-science/Data Overload to Instant Insights.ipynb>)
-- [test.md](<m12-data-science/test.md>)
+- [Data Overload to Instant Insights.ipynb](<archive/m12-data-science/Data Overload to Instant Insights.ipynb>)
+- [test.md](<archive/m12-data-science/test.md>)
 
-#### [m13-ai-and-data-agents](<m13-ai-and-data-agents/>)
+#### [archive/m13-ai-and-data-agents](<archive/m13-ai-and-data-agents/>)
 
-- [AI Tools in Microsoft Fabric - Data Wrangler.md](<m13-ai-and-data-agents/AI Tools in Microsoft Fabric - Data Wrangler.md>)
+- [AI Tools in Microsoft Fabric - Data Wrangler.md](<archive/m13-ai-and-data-agents/AI Tools in Microsoft Fabric - Data Wrangler.md>)
 
 #### [m14-devops-and-cicd](<m14-devops-and-cicd/>)
 
@@ -226,7 +226,7 @@ The existing material can be followed approximately in this sequence:
 4. Continue with [m06-notebooks-data-engineering](<m06-notebooks-data-engineering/>) for notebook-based data engineering.
 5. Explore [m08-data-warehouse-and-tsql](<m08-data-warehouse-and-tsql/>) for Warehouse and T-SQL examples, alongside [m07-power-bi](<m07-power-bi/>).
 6. Study event-based analytics in [m10-eventhouse-and-kql](<m10-eventhouse-and-kql/>) and [m11-real-time-intelligence](<m11-real-time-intelligence/>).
-7. Explore [m12-data-science](<m12-data-science/>) and [m13-ai-and-data-agents](<m13-ai-and-data-agents/>).
+7. Archived modules: [archive/m12-data-science](<archive/m12-data-science/>) and [archive/m13-ai-and-data-agents](<archive/m13-ai-and-data-agents/>).
 8. Review deployment examples in [m14-devops-and-cicd](<m14-devops-and-cicd/>), architecture examples in [m15-architecture-patterns](<m15-architecture-patterns/>), and practice material in [m16-interview-preparation](<m16-interview-preparation/>) and [m17-practice-projects](<m17-practice-projects/>).
 
 The repository currently has different levels of coverage in different areas. Use each module's included README or lesson files for its actual instructions; topics without a corresponding file are not represented as completed lessons here.
