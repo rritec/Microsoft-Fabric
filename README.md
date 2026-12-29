@@ -389,7 +389,9 @@ These modules are kept for reference under `archive/` and are not part of the cu
 
 ## Instructor
 
-**RamReddy Myla** works in Data Engineering, Cloud Data Platforms, AI, and Technical Education, with a focus on Microsoft Fabric, Azure Data Engineering, Databricks, Snowflake, and Modern Data Architecture. Connect on [LinkedIn](https://www.linkedin.com/in/mylaramreddy).
+**RamReddy Myla** works in Data Engineering, Cloud Data Platforms, AI, and Technical Education, with a focus on Microsoft Fabric, Azure Data Engineering, Databricks, Snowflake, and Modern Data Architecture. Connect on [LinkedIn](https://www.linkedin.com/in/mylaramreddy/) and the [Microsoft Fabric Community](https://community.fabric.microsoft.com/users/dwramreddy/1298871).
+🏅 Microsoft Certified: Fabric Data Engineer Associate — renewed Dec 2026, valid till Dec 2027 · Credential ID: E7E19762AF990E98 · Verify: https://www.linkedin.com/in/mylaramreddy/
+
 
 ## How to enroll
 
