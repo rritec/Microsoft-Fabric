@@ -2,7 +2,7 @@
 
 ![Course Badge](https://img.shields.io/badge/course-Microsoft%20Fabric-blue)
 
-A practical collection of Microsoft Fabric tutorials, notebooks, data files, and examples. The course material is arranged in the repository's **existing module folders**. The outline below uses the actual folder and file names in this repository; 
+A practical collection of Microsoft Fabric tutorials, notebooks, data files, and examples, organized into modules m01-m15.
 
 Hands-on Microsoft Fabric labs, notebooks, and walkthroughs from RR ITEC's Forward Deployed Engineer (FDE) training, taught by RamReddy Myla. New lesson daily on YouTube, 200+ videos and growing.
 
@@ -16,11 +16,19 @@ Details: https://datahexa.com/course/microsoft-fabric/
 
 ⭐ Star this repo to follow new labs. Questions? Open an issue or join the Saturday workshop.
 
+## Start here
+
+1. Start with [m01-fabric-foundations](<m01-fabric-foundations/>).
+2. The first 15 lessons are free on [DataHexa](https://datahexa.com/course/microsoft-fabric/).
+3. Follow the modules in order, m01-m15.
+4. [lab-data/](<lab-data/>) has the sample files used by the exercises, and [setup-notebooks/](<setup-notebooks/>) has the setup notebooks.
+
 ## How the course is organized
 
-Each `M...` folder is an existing course module or topic area. Open a folder to find its Markdown walkthroughs, notebooks, and supporting files. Folder and chapter names below are reproduced from the repository.
+Modules are numbered m01-m15. Open a module folder to find its Markdown walkthroughs, notebooks, and supporting files.
 
-### Course modules and existing topics
+
+### Course modules
 
 #### [m01-fabric-foundations](<m01-fabric-foundations/>)
 
@@ -99,7 +107,7 @@ Pipeline ingestion, orchestration, scheduling, control flow, and transformations
 
 #### [m06-notebooks-data-engineering](<m06-notebooks-data-engineering/>)
 
-Notebook and PySpark data engineering examples. The folder name is retained exactly as it exists in the repository:
+Notebook and PySpark data engineering examples:
 
 - [PySpark_00_NotebookUtils.ipynb](<m06-notebooks-data-engineering/PySpark_00_NotebookUtils.ipynb>)
 - [PySpark_01.Read Csv File.ipynb](<m06-notebooks-data-engineering/PySpark_01.Read Csv File.ipynb>)
@@ -117,6 +125,8 @@ Notebook and PySpark data engineering examples. The folder name is retained exac
 - `archive/` contains an archived version of a PySpark functions lesson.
 
 #### [m07-power-bi](<m07-power-bi/>)
+
+Full Power BI material is in the [rritec/POWERBI](https://github.com/rritec/POWERBI) repository.
 
 - [readme.md](<m07-power-bi/readme.md>)
 
@@ -145,6 +155,8 @@ Environment setup, libraries, and pipeline validation resources:
 
 #### [m10-eventhouse-and-kql](<m10-eventhouse-and-kql/>)
 
+KQL material is in the [rritec/Azure-Data-Explorer](https://github.com/rritec/Azure-Data-Explorer) repository.
+
 - [readme.md](<m10-eventhouse-and-kql/readme.md>)
 
 #### [m11-real-time-intelligence](<m11-real-time-intelligence/>)
@@ -159,6 +171,46 @@ Eventhouse, Real-Time hub, KQL database transformations, dashboards, reports, an
 - [06_Create a Power BI report.md](<m11-real-time-intelligence/06_Create a Power BI report.md>)
 - [07_Set an alert on your event stream.md](<m11-real-time-intelligence/07_Set an alert on your event stream.md>)
 
+#### [m12-devops-and-cicd](<m12-devops-and-cicd/>)
+
+Deployment planning and deployment pipeline material:
+
+- [01-deployment-pipelines.md](<m12-devops-and-cicd/01-deployment-pipelines.md>)
+- [02-item-reference-variable-type.md](<m12-devops-and-cicd/02-item-reference-variable-type.md>)
+- [deployment-plan.md](<m12-devops-and-cicd/deployment-plan.md>)
+- Supporting images are stored in this folder and in `media/`.
+
+#### [m13-architecture-patterns](<m13-architecture-patterns/>)
+
+- [Kappa_Architecture_Demo_NYC_Taxi.ipynb](<m13-architecture-patterns/Kappa_Architecture_Demo_NYC_Taxi.ipynb>)
+- [readme.md](<m13-architecture-patterns/readme.md>)
+
+#### [m14-interview-preparation](<m14-interview-preparation/>)
+
+Interview practice and technical examples:
+
+- [Getting the Latest Transaction.ipynb](<m14-interview-preparation/Getting the Latest Transaction.ipynb>)
+- [Mapping_among_pipelinename_activity_sparkpool.md](<m14-interview-preparation/Mapping_among_pipelinename_activity_sparkpool.md>)
+- [Parent_child_pipelines_mapping_in_ADF.md](<m14-interview-preparation/Parent_child_pipelines_mapping_in_ADF.md>)
+- [PySpark.md](<m14-interview-preparation/PySpark.md>)
+- [Reading_json_and getting _latest_seat_num_per_booking.ipynb](<m14-interview-preparation/Reading_json_and getting _latest_seat_num_per_booking.ipynb>)
+- [ai_test.md](<m14-interview-preparation/ai_test.md>)
+
+#### [m15-practice-projects](<m15-practice-projects/>)
+
+Miscellaneous exercises, questions, and course planning:
+
+- [IQ/01.Questions.md](<m15-practice-projects/IQ/01.Questions.md>)
+- [Misc/01. Load Files into One Lake Table.md](<m15-practice-projects/Misc/01. Load Files into One Lake Table.md>)
+- [Misc/02. Combine two Bronze tables and load into silver lake.md](<m15-practice-projects/Misc/02. Combine two Bronze tables and load into silver lake.md>)
+- [Misc/Data Analytics Solutions.md](<m15-practice-projects/Misc/Data Analytics Solutions.md>)
+- [poster.md](<m15-practice-projects/poster.md>)
+- [tasklist.md](<m15-practice-projects/tasklist.md>)
+
+### Archived modules
+
+Archived modules are kept for reference under `archive/`:
+
 #### [archive/m12-data-science](<archive/m12-data-science/>)
 
 - [Data Overload to Instant Insights.ipynb](<archive/m12-data-science/Data Overload to Instant Insights.ipynb>)
@@ -168,45 +220,9 @@ Eventhouse, Real-Time hub, KQL database transformations, dashboards, reports, an
 
 - [AI Tools in Microsoft Fabric - Data Wrangler.md](<archive/m13-ai-and-data-agents/AI Tools in Microsoft Fabric - Data Wrangler.md>)
 
-#### [m14-devops-and-cicd](<m14-devops-and-cicd/>)
-
-Deployment planning and deployment pipeline material:
-
-- [01-deployment-pipelines.md](<m14-devops-and-cicd/01-deployment-pipelines.md>)
-- [02-item-reference-variable-type.md](<m14-devops-and-cicd/02-item-reference-variable-type.md>)
-- [deployment-plan.md](<m14-devops-and-cicd/deployment-plan.md>)
-- Supporting images are stored in this folder and in `media/`.
-
-#### [m16-interview-preparation](<m16-interview-preparation/>)
-
-Interview practice and technical examples:
-
-- [Getting the Latest Transaction.ipynb](<m16-interview-preparation/Getting the Latest Transaction.ipynb>)
-- [Mapping_among_pipelinename_activity_sparkpool.md](<m16-interview-preparation/Mapping_among_pipelinename_activity_sparkpool.md>)
-- [Parent_child_pipelines_mapping_in_ADF.md](<m16-interview-preparation/Parent_child_pipelines_mapping_in_ADF.md>)
-- [PySpark.md](<m16-interview-preparation/PySpark.md>)
-- [Reading_json_and getting _latest_seat_num_per_booking.ipynb](<m16-interview-preparation/Reading_json_and getting _latest_seat_num_per_booking.ipynb>)
-- [ai_test.md](<m16-interview-preparation/ai_test.md>)
-
-#### [m15-architecture-patterns](<m15-architecture-patterns/>)
-
-- [Kappa_Architecture_Demo_NYC_Taxi.ipynb](<m15-architecture-patterns/Kappa_Architecture_Demo_NYC_Taxi.ipynb>)
-- [readme.md](<m15-architecture-patterns/readme.md>)
-
-#### [m17-practice-projects](<m17-practice-projects/>)
-
-Miscellaneous exercises, questions, and course planning:
-
-- [IQ/01.Questions.md](<m17-practice-projects/IQ/01.Questions.md>)
-- [Misc/01. Load Files into One Lake Table.md](<m17-practice-projects/Misc/01. Load Files into One Lake Table.md>)
-- [Misc/02. Combine two Bronze tables and load into silver lake.md](<m17-practice-projects/Misc/02. Combine two Bronze tables and load into silver lake.md>)
-- [Misc/Data Analytics Solutions.md](<m17-practice-projects/Misc/Data Analytics Solutions.md>)
-- [poster.md](<m17-practice-projects/poster.md>)
-- [tasklist.md](<m17-practice-projects/tasklist.md>)
-
 ### Other repository resources
 
-These are also existing repository paths, but they are supporting material rather than sequential course modules:
+Supporting material:
 
 - **[`lab-data/`](<lab-data/>)** — sample CSV, JSON, XML, TXT, Excel, and Parquet files used by exercises, with `dev/`, `test/`, `prod/`, and `media/` subfolders.
 - **[`setup-notebooks/`](<notebooks/>)** — [01.init_setup.ipynb](<notebooks/01.init_setup.ipynb>), [02. Actual_code.ipynb](<notebooks/02. Actual_code.ipynb>), [03. add_source_data.ipynb](<notebooks/03. add_source_data.ipynb>), and [test.md](<notebooks/test.md>).
@@ -214,20 +230,17 @@ These are also existing repository paths, but they are supporting material rathe
 - **[`ai-skills/`](<skills/>)** — a separate Microsoft Fabric AI skills collection, including its own documentation and plugin files. It is not a numbered course module.
 - **[`CONTRIBUTING.md`](CONTRIBUTING.md)** and **[`LICENSE`](LICENSE)** — repository contribution guidance and license.
 
-> **Navigation note:** The repository currently has a mix of module numbering and topic folders (for example, `M02_...` and `M06_...` each contain multiple folders). This README follows those names exactly so every link corresponds to an existing path. It does not rename, move, or claim to create course files.
+> ## Suggested learning progression
 
-## Suggested learning progression using the current files
-
-The existing material can be followed approximately in this sequence:
+Follow the modules in order:
 
 1. Start with [m01-fabric-foundations](<m01-fabric-foundations/>).
-2. Learn Lakehouse and Delta concepts in [m02-lakehouse-and-delta-lake](<m02-lakehouse-and-delta-lake/>), then explore the SQL analytics endpoint and Python/PySpark folders under the `M02_...` topic areas.
+2. Learn Lakehouse and Delta concepts in [m02-lakehouse-and-delta-lake](<m02-lakehouse-and-delta-lake/>), then explore [m03-sql-analytics-endpoint](<m03-sql-analytics-endpoint/>) and [m04-python-and-pyspark](<m04-python-and-pyspark/>).
 3. Practice ingestion and orchestration with [m05-data-pipelines](<m05-data-pipelines/>).
 4. Continue with [m06-notebooks-data-engineering](<m06-notebooks-data-engineering/>) for notebook-based data engineering.
 5. Explore [m08-data-warehouse-and-tsql](<m08-data-warehouse-and-tsql/>) for Warehouse and T-SQL examples, alongside [m07-power-bi](<m07-power-bi/>).
 6. Study event-based analytics in [m10-eventhouse-and-kql](<m10-eventhouse-and-kql/>) and [m11-real-time-intelligence](<m11-real-time-intelligence/>).
-7. Archived modules: [archive/m12-data-science](<archive/m12-data-science/>) and [archive/m13-ai-and-data-agents](<archive/m13-ai-and-data-agents/>).
-8. Review deployment examples in [m14-devops-and-cicd](<m14-devops-and-cicd/>), architecture examples in [m15-architecture-patterns](<m15-architecture-patterns/>), and practice material in [m16-interview-preparation](<m16-interview-preparation/>) and [m17-practice-projects](<m17-practice-projects/>).
+7. Review deployment examples in [m12-devops-and-cicd](<m12-devops-and-cicd/>), architecture examples in [m13-architecture-patterns](<m13-architecture-patterns/>), and practice material in [m14-interview-preparation](<m14-interview-preparation/>) and [m15-practice-projects](<m15-practice-projects/>).
 
 The repository currently has different levels of coverage in different areas. Use each module's included README or lesson files for its actual instructions; topics without a corresponding file are not represented as completed lessons here.
 

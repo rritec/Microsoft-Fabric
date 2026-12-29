@@ -8,4 +8,4 @@ Our AI learning repository.
 ## 👉 [ai-skills](../../ai-skills/)
 Microsoft Fabric AI skills collection inside this repository — agent skills, plugins, and prompt examples for Fabric development.
 
-**Next module:** [m14-devops-and-cicd](../../m14-devops-and-cicd/)
+**Next module:** [m12-devops-and-cicd](../../m12-devops-and-cicd/)
