@@ -18,14 +18,14 @@ Read this : https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-l
 
 Use the following repository paths:
 
-- Bronze to Silver: [`m06-notebooks-data-engineering/labdata/01_bronze_to_silver.ipynb`](labdata/01_bronze_to_silver.ipynb)
-- Silver to Gold: [`m06-notebooks-data-engineering/labdata/02_silver_to_gold.ipynb`](labdata/02_silver_to_gold.ipynb)
+- Bronze to Silver: [`m06-notebooks-data-engineering/labdata/01-bronze-to-silver.ipynb`](labdata/01-bronze-to-silver.ipynb)
+- Silver to Gold: [`m06-notebooks-data-engineering/labdata/02-silver-to-gold.ipynb`](labdata/02-silver-to-gold.ipynb)
 
 ## 1.1 Open each notebook
 
 1. In the Fabric workspace, open the workspace for `m06-notebooks-data-engineering`.
-2. Open `labdata/01_bronze_to_silver.ipynb`.
-3. Open `labdata/02_silver_to_gold.ipynb`.
+2. Open `labdata/01-bronze-to-silver.ipynb`.
+3. Open `labdata/02-silver-to-gold.ipynb`.
 4. Attach both notebooks to the same Lakehouse and workspace environment.
 
 The repository path identifies the source file. It does not automatically configure a pipeline activity. Select the imported Fabric notebook artifact when creating the pipeline activities.
@@ -72,9 +72,9 @@ It should aggregate the Silver table and write `gold_monthly_territory_sales`.
 
 ## 1.5 Test both notebooks independently
 
-1. Run `01_bronze_to_silver.ipynb` first.
+1. Run `01-bronze-to-silver.ipynb` first.
 2. Confirm that `silver_adventureworks_sales` exists in the Lakehouse.
-3. Run `02_silver_to_gold.ipynb`.
+3. Run `02-silver-to-gold.ipynb`.
 4. Confirm that `gold_monthly_territory_sales` exists.
 
 This verifies that both notebooks work whether Fabric reuses the Spark session or creates a new one.
@@ -112,7 +112,7 @@ Add an `If Condition` activity named `If Condition1_copy1` after `ForEach1`.
 
 - Set **Expression** to `@pipeline().parameters.bronze_to_silver`.
 - On the true branch, add notebook `nb_bronze_to_silver`.
-- Select `01_bronze_to_silver.ipynb` in the workspace.
+- Select `01-bronze-to-silver.ipynb` in the workspace.
 - Set **Session tag** to `AdventureWorksDW`.
 - Configure the **Base parameters**:
   - `pipelineRunId` = `@pipeline().RunId`
@@ -130,7 +130,7 @@ Use the exact Base parameter names and values:
 | `pipelineRunId` | String | `@pipeline().RunId` |
 | `loadDate` | String | `@pipeline().TriggerTime` |
 
-The parameter names must match the parameter-cell variables in `01_bronze_to_silver.ipynb`.
+The parameter names must match the parameter-cell variables in `01-bronze-to-silver.ipynb`.
 
 If the notebook parameter expects `YYYY-MM-DD`, format the trigger time in the pipeline:
 
@@ -144,13 +144,13 @@ Add an `If Condition` activity named `If Condition1_copy1_copy1` after `If Condi
 
 - Set **Expression** to `@pipeline().parameters.silver_to_gold`.
 - On the true branch, add notebook `nb_silver_to_gold`.
-- Select `02_silver_to_gold.ipynb` in the workspace.
+- Select `02-silver-to-gold.ipynb` in the workspace.
 - Set **Session tag** to `AdventureWorksDW`.
 - Add an **On success** dependency from `If Condition1_copy1` to this condition.
 
 Both notebook activities must use the same workspace, Lakehouse/environment configuration, and session tag to make session reuse possible.
 
-If `02_silver_to_gold.ipynb` also uses pipeline metadata, add matching Base parameters to `nb_silver_to_gold` and define corresponding parameter-cell variables in the notebook.
+If `02-silver-to-gold.ipynb` also uses pipeline metadata, add matching Base parameters to `nb_silver_to_gold` and define corresponding parameter-cell variables in the notebook.
 
 ## 2.4 Configure pipeline parameters
 

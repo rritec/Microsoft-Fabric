@@ -1,20 +1,20 @@
 # PySpark 11: Replace the Silver-to-Gold notebook with a Materialized Lake View
 
-This chapter continues the pipeline from [PySpark 10: Reuse a Spark session across serial notebooks](PySpark_10_Serial_Notebook_Session_Tag.md).
+This chapter continues the pipeline from [PySpark 10: Reuse a Spark session across serial notebooks](10-serial-notebook-session-tag.md).
 
 The result is the following data flow:
 
 ```text
 Four CSV files
   -> Copy data to lh_bronze
-  -> 01_bronze_to_silver.ipynb
+  -> 01-bronze-to-silver.ipynb
   -> lh_silver.dbo.silver_adventureworks_sales
   -> Optional if_silver_to_gold_needed condition
   -> Refresh Materialized Lake View activity
   -> lh_gold.dbo.gold_monthly_territory_sales
 ```
 
-Create the Materialized Lake View (MLV) once from the `create MLV.ipynb` notebook. Use the Data Pipeline activity to refresh MLVs after the Silver notebook succeeds.
+Create the Materialized Lake View (MLV) once from the `create-mlv.ipynb` notebook. Use the Data Pipeline activity to refresh MLVs after the Silver notebook succeeds.
 
 > **Name consistency:** The notebook and screenshots use `lh_silver` as the source Lakehouse SQL catalog and `lh_gold` as the destination Lakehouse SQL catalog. The MLV name is `gold_monthly_territory_sales`.
 
@@ -28,7 +28,7 @@ Create the Materialized Lake View (MLV) once from the `create MLV.ipynb` noteboo
 
 # Step 1: Prepare the Silver table
 
-Keep `01_bronze_to_silver.ipynb` and the copy loop from the previous chapter.
+Keep `01-bronze-to-silver.ipynb` and the copy loop from the previous chapter.
 
 The Silver notebook reads the four AdventureWorksDW CSV files and writes this table:
 
@@ -46,15 +46,15 @@ The table must contain the columns used by the MLV:
 | Measures | `OrderQuantity`, `Revenue` |
 | Distinct counts | `SalesOrderNumber`, `CustomerKey` |
 
-Run `01_bronze_to_silver.ipynb` by itself and confirm that `silver_adventureworks_sales` exists in `lh_silver`.
+Run `01-bronze-to-silver.ipynb` by itself and confirm that `silver_adventureworks_sales` exists in `lh_silver`.
 
-Do not use `02_silver_to_gold.ipynb` for the new Gold design. It writes the same result as a regular Delta table, while this chapter creates the Gold result as an MLV.
+Do not use `02-silver-to-gold.ipynb` for the new Gold design. It writes the same result as a regular Delta table, while this chapter creates the Gold result as an MLV.
 
 [Return to Navigation](#navigation)
 
 # Step 2: Create the MLV
 
-Open [`labdata/create MLV.ipynb`](labdata/create%20MLV.ipynb).
+Open [`labdata/create-mlv.ipynb`](labdata/create-mlv.ipynb).
 
 Attach the notebook to the Lakehouse that owns the MLV, `lh_gold`, and attach `lh_silver` so the SQL catalog is available.
 
@@ -96,7 +96,7 @@ lh_gold.dbo.gold_monthly_territory_sales
 
 ## 2.1 Run the notebook
 
-1. Open `create MLV.ipynb`.
+1. Open `create-mlv.ipynb`.
 2. Confirm the default Lakehouse is `lh_gold`.
 3. Confirm `lh_silver` is also attached and available.
 4. Select **Run all**.
@@ -158,12 +158,12 @@ Retain these pipeline elements:
 
 - `ForEach_loop_all_files` for the four source CSV files.
 - `if_bronze_to_silver_needed` with expression `@pipeline().parameters.bronze_to_silver`.
-- `nb_bronze_to_silver` with the `01_bronze_to_silver.ipynb` notebook and session tag `AdventureWorksDW`.
+- `nb_bronze_to_silver` with the `01-bronze-to-silver.ipynb` notebook and session tag `AdventureWorksDW`.
 - Base parameters `pipelineRunId` and `loadDate`.
 
 Add an **On success** dependency from `if_bronze_to_silver_needed` to `if_silver_to_gold_needed`, and an **On success** dependency from `if_silver_to_gold_needed` to the refresh activity.
 
-Set `silver_to_gold` to `false` if `02_silver_to_gold.ipynb` is no longer part of the pipeline. In this state, `if_silver_to_gold_needed` is **Inactive** and the refresh activity runs without creating a duplicate Gold table.
+Set `silver_to_gold` to `false` if `02-silver-to-gold.ipynb` is no longer part of the pipeline. In this state, `if_silver_to_gold_needed` is **Inactive** and the refresh activity runs without creating a duplicate Gold table.
 
 ## 3.2 Create or select the MLV connection
 
@@ -195,7 +195,7 @@ if_bronze_to_silver_needed      Succeeded
 Refresh MLV                     Succeeded
 ```
 
-The old `if_silver_to_gold_needed` activity may remain inactive if it has already been disabled or removed from the active branch. A clean final pipeline should omit it and the `02_silver_to_gold.ipynb` activity.
+The old `if_silver_to_gold_needed` activity may remain inactive if it has already been disabled or removed from the active branch. A clean final pipeline should omit it and the `02-silver-to-gold.ipynb` activity.
 
 ![Successful Fabric pipeline run with the MLV refresh activity](images/mlv-pipeline-run.png)
 
@@ -207,7 +207,7 @@ The required parameters are:
 |---|---|---|---|
 | `src_files` | Array | `FactInternetSale.csv`, `DimCustomer.csv`, `DimDate.csv`, `DimSalesTerritory.csv` | Files copied to the Bronze Lakehouse |
 | `pull_from_github` | Bool | `true` | Enables the GitHub copy branch |
-| `bronze_to_silver` | Bool | `true` | Runs `01_bronze_to_silver.ipynb` |
+| `bronze_to_silver` | Bool | `true` | Runs `01-bronze-to-silver.ipynb` |
 | `silver_to_gold` | Bool | `false` | Bypasses the obsolete Silver-to-Gold notebook branch |
 
 When the notebook-to-table Gold stage is removed completely, delete `silver_to_gold` and `if_silver_to_gold_needed`. The screenshot run represents a safe transition state in which the old condition remains but has no successful notebook branch.
@@ -269,7 +269,7 @@ After a successful pipeline run:
 - Use `lh_silver.dbo.silver_adventureworks_sales` in the MLV definition.
 - Create `gold_monthly_territory_sales` in the `lh_gold` Lakehouse.
 - Keep `PipelineRunId` and `LoadDate` in the grouping keys to match the notebook aggregation.
-- Set `silver_to_gold` to `false` during the transition, leaving `if_silver_to_gold_needed` inactive and omitting `02_silver_to_gold.ipynb` from the successful path.
+- Set `silver_to_gold` to `false` during the transition, leaving `if_silver_to_gold_needed` inactive and omitting `02-silver-to-gold.ipynb` from the successful path.
 - Remove `silver_to_gold`, `if_silver_to_gold_needed`, and `nb_silver_to_gold` when the pipeline is finalized.
 - Add `conn_mlv` and the Refresh Materialized Lake View activity after the Silver success path.
 - The refresh activity is downstream of the successful Silver notebook, so copy or Silver failures stop Gold refresh.

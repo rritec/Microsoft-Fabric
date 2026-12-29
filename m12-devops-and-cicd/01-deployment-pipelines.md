@@ -251,7 +251,7 @@ https://learn.microsoft.com/en-us/fabric/cicd/manage-deployment#option-3---deplo
     - Insert metadata rows using MERGE so duplicate inserts are skipped.
     - Call the three notebooks from a bootstrap notebook if you split them.
    
-In my training room, instead of four notebooks above I used this [single notebook](https://github.com/rritec/Microsoft-Fabric/blob/main/m05-data-pipelines/nb_Metadata_Configuration.ipynb).
+In my training room, instead of four notebooks above I used this [single notebook](https://github.com/rritec/Microsoft-Fabric/blob/main/m05-data-pipelines/metadata-configuration.ipynb).
 
 ## Step 9: Add required variables in the variable library
 
@@ -261,7 +261,7 @@ In my training room, instead of four notebooks above I used this [single noteboo
 
 ## Step 10: Create master ingestion pipeline
 
-1. Create the pipeline using this [JSON file](https://github.com/rritec/Microsoft-Fabric/blob/main/m05-data-pipelines/master_ingestion_pipeline.json).
+1. Create the pipeline using this [JSON file](https://github.com/rritec/Microsoft-Fabric/blob/main/m05-data-pipelines/master-ingestion-pipeline.json).
 2. Run the pipeline and validate results.
 
 

@@ -37,7 +37,7 @@ SELECT * FROM dept;
 
 ### **1.2 Selecting Specific Columns**
 
-1. [what-is-column-pruning](https://github.com/rritec/Microsoft-Fabric/blob/main/M100_Interview/PySpark.md#-what-is-column-pruning-in-pyspark)
+1. [what-is-column-pruning](https://github.com/rritec/Microsoft-Fabric/blob/main/M100_Interview/py-spark.md#-what-is-column-pruning-in-pyspark)
 ```sql
 SELECT empno, ename, job, sal FROM emp;
 SELECT deptno, dname, loc FROM dept;

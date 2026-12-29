@@ -1,4 +1,4 @@
--- sales_summary.sql
+-- sales-summary.sql
 -- Shared SQL script stored in Fabric Environment Resources
 -- Can be executed from any notebook attached to this environment
 

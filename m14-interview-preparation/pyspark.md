@@ -578,7 +578,7 @@ WHEN NOT MATCHED THEN
 
 # Field-Level Encryption & decryption in PySpark
 
-[Field-Level Encryption & decryption in PySpark](https://github.com/rritec/Microsoft-Fabric/blob/main/m04-python-and-pyspark/PySpark_Field_Encryption_decryption.ipynb)
+[Field-Level Encryption & decryption in PySpark](https://github.com/rritec/Microsoft-Fabric/blob/main/m04-python-and-pyspark/py-spark-field-encryption-decryption.ipynb)
 
 # 
 

@@ -1,5 +1,5 @@
 # =============================================================================
-# pipeline_validator.py
+# pipeline-validator.py
 # Microsoft Fabric — Single .py Custom Library  |  Version 3.0.0
 #
 # Purpose  : Validate data pipeline — Lakehouse → Warehouse reconciliation

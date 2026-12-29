@@ -183,9 +183,9 @@ VALUES (7, 'albert','9/7/2020 9:01:00 AM')
 
 # Home work
 - Same process do using lakehouse and pyspark notebooks
-    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/01.init_setup.ipynb
-    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/02.%20Actual_code.ipynb
-    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/03.%20add_source_data.ipynb
+    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/01-init-setup.ipynb
+    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/02-actual-code.ipynb
+    - https://github.com/rritec/Microsoft-Fabric/blob/main/setup-notebooks/03-add-source-data.ipynb
 # Incremental copy multiple tables
 Ref: Follow MSFT [doc](https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-multiple-tables-portal)
 # Incremental copy lastmodified copy data tool

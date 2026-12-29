@@ -43,7 +43,7 @@ CREATE TABLE dbo.Employees2 (
 
 ## Delta Lake / Spark (Fabric notebooks)
 
-Refer: https://github.com/rritec/Microsoft-Fabric/blob/main/m06-notebooks-data-engineering/PySpark_09_02_Identity_columns.ipynb
+Refer: https://github.com/rritec/Microsoft-Fabric/blob/main/m06-notebooks-data-engineering/09-02-identity-columns.ipynb
 
 
 ## Best practices
